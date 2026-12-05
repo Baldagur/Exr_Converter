@@ -1,7 +1,9 @@
-# PyInstaller spec: one folder with a double-clickable Linux executable with the K1S1 LUT, OCIO and ffmpeg inside.
-# Build with packaging/build_linux.sh (needs internet once, on the build machine only).
+# PyInstaller spec: a self-contained app with the K1S1 LUT, OCIO and ffmpeg inside.
+#   Linux: dist/ExrConverter/ExrConverter   (packaging/build_linux.sh, on Rocky 8)
+#   macOS: dist/ExrConverter.app            (packaging/build_mac.sh)
 import glob
 import os
+import sys
 
 from PyInstaller.utils.hooks import collect_dynamic_libs
 
@@ -52,3 +54,27 @@ coll = COLLECT(  # noqa: F821
     upx=False,
     name="ExrConverter",
 )
+
+if sys.platform == "darwin":
+    from exr_converter_version import VERSION  # written by build_mac.sh
+
+    app = BUNDLE(  # noqa: F821
+        coll,
+        name="ExrConverter.app",
+        icon=None,
+        bundle_identifier="com.baldagur.exrconverter",
+        info_plist={
+            "CFBundleName": "EXR Converter",
+            "CFBundleDisplayName": "EXR Converter",
+            "CFBundleShortVersionString": VERSION,
+            "CFBundleVersion": VERSION,
+            "NSHighResolutionCapable": True,
+            "LSMinimumSystemVersion": "12.0",
+            "CFBundleDocumentTypes": [{
+                "CFBundleTypeName": "OpenEXR image",
+                "CFBundleTypeExtensions": ["exr"],
+                "CFBundleTypeRole": "Viewer",
+                "LSHandlerRank": "Alternate",
+            }],
+        },
+    )
