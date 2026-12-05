@@ -4,6 +4,13 @@ Converts ACEScg EXRs (16-bit half) to Rec.709 or sRGB PNG / JPEG, and EXR sequen
 Standalone Linux app: no install, no internet needed. Unpack the folder anywhere and run
 `ExrConverter/ExrConverter` (double-click, or from a terminal). Keep the folder together.
 
+## macOS
+`ExrConverter-macos-arm64.zip` (Apple Silicon, macOS 12+): unzip and drag `ExrConverter.app`
+to Applications. The app isn't signed with an Apple developer account, so the first launch is
+blocked: open it once, then **System Settings → Privacy & Security → Open Anyway**. Or in Terminal:
+`xattr -dr com.apple.quarantine /Applications/ExrConverter.app`. After that it opens normally.
+Self-test: `/Applications/ExrConverter.app/Contents/MacOS/ExrConverter --selftest /tmp/exrconv_test`
+
 ## Opening files
 - **Open EXR(s)…**, drag and drop (files or folders), or **paste a path** in the box under the
   buttons and press Enter. Ctrl+V anywhere in the window (outside a text field) does the same.
@@ -66,7 +73,8 @@ LogC3 EI 800 AWG3 in → Rec.709 gamma 2.4, full range, 33 point.
 - Mouse wheel zoom, drag to pan, double-click or F to fit, 1 for 1:1.
 
 ## Build
-GitHub Actions builds on Rocky Linux 8 on every push; download `ExrConverter-linux-x86_64` from
+GitHub Actions builds on Rocky Linux 8 and on macOS (Apple Silicon) on every push; local Mac
+build: `PYTHON=python3.11 bash packaging/build_mac.sh`. Linux: download `ExrConverter-linux-x86_64` from
 the run's artifacts (or from Releases for `v*` tags). The build runs the unit tests and a full
 self-test of the finished app. `ExrConverter/BUILD_INFO.txt` records the exact ffmpeg build
 (URL + sha256) and Python package versions; set `FFMPEG_URL` / `FFMPEG_SHA256` to pin ffmpeg.
